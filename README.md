@@ -1,4 +1,4 @@
-# 🚐 EzShuttle Quick Bookings API Specification version 2.4
+# 🚐 EzShuttle Quick Bookings API Specification Version 2.4
 
 ![Specification Version](https://img.shields.io/badge/Specification-v2.4-blue)
 ![Quick Bookings API Version](https://img.shields.io/badge/API-v1.5-brightgreen)
