@@ -1,11 +1,11 @@
-# 🚐 EzShuttle QuickBookings API Specification (Version 2.3)
+# 🚐 EzShuttle Quick Bookings API Specification version 2.4
 
-![Spec Version](https://img.shields.io/badge/Spec-v2.3-blue)
-![API Version](https://img.shields.io/badge/API-v1.5-brightgreen)
-![Auth](https://img.shields.io/badge/Auth-HTTP%20Basic-orange)
+![Specification Version](https://img.shields.io/badge/Specification-v2.4-blue)
+![Quick Bookings API Version](https://img.shields.io/badge/API-v1.5-brightgreen)
+![Authentication](https://img.shields.io/badge/Authentication-HTTP%20Basic-orange)
 ![Format](https://img.shields.io/badge/Format-JSON%20%7C%20PDF-lightgrey)
 
-Production integration reference for the **EzShuttle QuickBookings API** (`v1.5`), covering location resolution, quoting, booking lifecycle management, error handling, and real-time webhook notifications.
+Production integration reference for the **EzShuttle Quick Bookings API** (`version 1.5`), covering location resolution, quoting, booking lifecycle management, error handling, and real-time webhook notifications.
 
 ---
 
@@ -14,19 +14,19 @@ Production integration reference for the **EzShuttle QuickBookings API** (`v1.5`
 - [🧭 Endpoint Overview](#-endpoint-overview)
 - [🌐 1. Base API URL](#-1-base-api-url)
 - [🔐 2. Authorization](#-2-authorization)
-- [📍 3. LocationFinder](#-3-locationfinder)
-- [💰 4. QuickQuotes](#-4-quickquotes)
-- [📊 5. QuickMultiQuotes](#-5-quickmultiquotes)
-- [🚕 6. QuickBookings (Create)](#-6-quickbookings-create)
-- [❌ 7. QuickBookings (Cancel)](#-7-quickbookings-cancel)
-- [🔍 8. QuickBookings (Get)](#-8-quickbookings-get)
-- [📄 9. QuickConfirmations (Get)](#-9-quickconfirmations-get)
-- [🧾 10. UpdatePurchaseOrderRequest](#-10-updatepurchaseorderrequest)
-- [👤 11. UpdatePassengerDetailsRequest](#-11-updatepassengerdetailsrequest)
-- [🔄 12. UpdatePrimaryTripQuoteRequest](#-12-updateprimarytripquoterequest)
-- [🔁 13. UpdateReturnTripQuoteRequest](#-13-updatereturntripquoterequest)
-- [🔗 14. QuickClientReferenceLookup](#-14-quickclientreferencelookup)
-- [💳 15. VaultCard (Get)](#-15-vaultcard-get)
+- [📍 3. Location Finder](#-3-locationfinder)
+- [💰 4. Quick Quotes](#-4-quickquotes)
+- [📊 5. Quick Multi Quotes](#-5-quickmultiquotes)
+- [🚕 6. Quick Bookings (Create)](#-6-quickbookings-create)
+- [❌ 7. Quick Bookings (Cancel)](#-7-quickbookings-cancel)
+- [🔍 8. Quick Bookings (Get)](#-8-quickbookings-get)
+- [📄 9. Quick Confirmations (Get)](#-9-quickconfirmations-get)
+- [🧾 10. Update Purchase Order Request](#-10-updatepurchaseorderrequest)
+- [👤 11. Update Passenger Details Request](#-11-updatepassengerdetailsrequest)
+- [🔄 12. Update Primary Trip Quote Request](#-12-updateprimarytripquoterequest)
+- [🔁 13. Update Return Trip Quote Request](#-13-updatereturntripquoterequest)
+- [🔗 14. Quick Client Reference Lookup](#-14-quickclientreferencelookup)
+- [💳 15. Vault Card (Get)](#-15-vaultcard-get)
 - [⚠️ 16. Error Codes](#-16-error-codes)
 - [🔔 17. Webhook](#-17-webhook)
 
@@ -36,20 +36,20 @@ Production integration reference for the **EzShuttle QuickBookings API** (`v1.5`
 
 | Method | Endpoint | Description | Section |
 | :--- | :--- | :--- | :--- |
-| 🟢 `GET` | `/AutoComplete` | Search addresses and obtain a Google Place ID *(LocationFinder base URL)* | [📍 LocationFinder](#-3-locationfinder) |
+| 🟢 `GET` | `/AutoComplete` | Search addresses and obtain a Google Place ID *(LocationFinder base URL)* | [📍 Location Finder](#-3-locationfinder) |
 | 🟢 `GET` | `/GooglePlaceIdLookup` | Convert a Google Place ID or IATA code to an EzShuttle `EzPID` *(LocationFinder base URL)* | [📍 LocationFinder](#-3-locationfinder) |
-| 🟢 `GET` | `/QuickQuotes/get` | Retrieve a single vehicle type quote in ZAR cents | [💰 QuickQuotes](#-4-quickquotes) |
+| 🟢 `GET` | `/QuickQuotes/get` | Retrieve a single vehicle type quote in ZAR cents | [💰 Quick Quotes](#-4-quickquotes) |
 | 🟢 `GET` | `/QuickMultiQuotes/get` | Retrieve quotes across available vehicle types (with optional availability & amendment flags) | [📊 QuickMultiQuotes](#-5-quickmultiquotes) |
-| 🔵 `POST` | `/QuickBookings/post` | Create a new one-way or return reservation | [🚕 QuickBookings (Create)](#-6-quickbookings-create) |
-| 🔴 `DELETE` | `/QuickBookings/delete` | Cancel an existing reservation | [❌ QuickBookings (Cancel)](#-7-quickbookings-cancel) |
-| 🟢 `GET` | `/QuickBookings/get` | Retrieve reservation details by EzShuttle reference ID | [🔍 QuickBookings (Get)](#-8-quickbookings-get) |
-| 🟢 `GET` | `/QuickConfirmations/get` | Download a reservation confirmation as a PDF | [📄 QuickConfirmations (Get)](#-9-quickconfirmations-get) |
-| 🔵 `POST` | `/UpdatePurchaseOrderRequest/post` | Update the purchase order number on an existing reservation | [🧾 UpdatePurchaseOrderRequest](#-10-updatepurchaseorderrequest) |
-| 🔵 `POST` | `/UpdatePassengerDetailsRequest/post` | Update passenger contact details on an existing reservation | [👤 UpdatePassengerDetailsRequest](#-11-updatepassengerdetailsrequest) |
-| 🔵 `POST` | `/UpdatePrimaryTripQuoteRequest/post` | Amend the primary leg of a reservation using an amendment `QuoteId` | [🔄 UpdatePrimaryTripQuoteRequest](#-12-updateprimarytripquoterequest) |
-| 🔵 `POST` | `/UpdateReturnTripQuoteRequest/post` | Amend the return leg of a round-trip reservation using an amendment `QuoteId` | [🔁 UpdateReturnTripQuoteRequest](#-13-updatereturntripquoterequest) |
-| 🟢 `GET` | `/QuickClientReferenceLookup/get/{clientReservationId}` | Look up an EzShuttle `ReferenceId` using your `ClientReservationId` | [🔗 QuickClientReferenceLookup](#-14-quickclientreferencelookup) |
-| 🟢 `GET` | `/VaultCard/get` | Retrieve saved PayVault payment cards belonging to the authenticated user | [💳 VaultCard (Get)](#-15-vaultcard-get) |
+| 🔵 `POST` | `/QuickBookings/post` | Create a new one-way or return reservation | [🚕 Quick Bookings (Create)](#-6-quickbookings-create) |
+| 🔴 `DELETE` | `/QuickBookings/delete` | Cancel an existing reservation | [❌ Quick Bookings (Cancel)](#-7-quickbookings-cancel) |
+| 🟢 `GET` | `/QuickBookings/get` | Retrieve reservation details by EzShuttle reference ID | [🔍 Quick Bookings (Get)](#-8-quickbookings-get) |
+| 🟢 `GET` | `/QuickConfirmations/get` | Download a reservation confirmation as a PDF | [📄 Quick Confirmations (Get)](#-9-quickconfirmations-get) |
+| 🔵 `POST` | `/UpdatePurchaseOrderRequest/post` | Update the purchase order number on an existing reservation | [🧾 Update Purchase Order Request](#-10-updatepurchaseorderrequest) |
+| 🔵 `POST` | `/UpdatePassengerDetailsRequest/post` | Update passenger contact details on an existing reservation | [👤 Update Passenger Details Request](#-11-updatepassengerdetailsrequest) |
+| 🔵 `POST` | `/UpdatePrimaryTripQuoteRequest/post` | Amend the primary leg of a reservation using an amendment `QuoteId` | [🔄 Update Primary Trip Quote Request](#-12-updateprimarytripquoterequest) |
+| 🔵 `POST` | `/UpdateReturnTripQuoteRequest/post` | Amend the return leg of a round-trip reservation using an amendment `QuoteId` | [🔁 Update Return Trip Quote Request](#-13-updatereturntripquoterequest) |
+| 🟢 `GET` | `/QuickClientReferenceLookup/get/{clientReservationId}` | Look up an EzShuttle `ReferenceId` using your `ClientReservationId` | [🔗 Quick Client Reference Lookup](#-14-quickclientreferencelookup) |
+| 🟢 `GET` | `/VaultCard/get` | Retrieve saved PayVault payment cards belonging to the authenticated user | [💳 Vault Card (Get)](#-15-vaultcard-get) |
 
 ---
 
@@ -59,9 +59,9 @@ All endpoints documented in this guide-except the **LocationFinder** and **Vehic
 
 | Service | Base URL |
 | :--- | :--- |
-| **QuickBookings API** *(default)* | `https://api.ezshuttle.co.za/ezx/quickbooking/api/` |
-| **LocationFinder API** | `https://api.ezshuttle.co.za/ezx/locationfinder/api/` |
-| **VehicleType Reference** | `https://api.ezshuttle.co.za/ezx/quote/api/VehicleType` |
+| **Quick Bookings API** *(default)* | `https://api.ezshuttle.co.za/ezx/quickbooking/api/` |
+| **Location Finder API** | `https://api.ezshuttle.co.za/ezx/locationfinder/api/` |
+| **Vehicle Type Reference** | `https://api.ezshuttle.co.za/ezx/quote/api/VehicleType` |
 
 ---
 
@@ -79,7 +79,7 @@ Authorization: Basic <base64(username:password)>
 
 ---
 
-## 📍 3. LocationFinder
+## 📍 3. Location Finder
 
 EzShuttle endpoints accept either **Google Place IDs** (from Google Places Autocomplete) or **EzShuttle Place IDs** (`EzPID` from the LocationFinder API).
 
@@ -90,7 +90,8 @@ Using `EzPID` values resolved via the LocationFinder service is strongly recomme
 3. Lower latency during quote generation and reservation creation.
 
 > [!TIP]
-> We recommend pairing the LocationFinder endpoints with a lightweight autocomplete library such as [autoComplete.js](https://github.com/TarekRaafat/autoComplete.js). A basic jQuery working demo is available under `Samples/LocationFinder`.
+> We recommend pairing the LocationFinder endpoints with a lightweight autocomplete library such as [autoComplete.js](https://github.com/TarekRaafat/autoComplete.js).
+> A basic jQuery working demo is available under the folder `Samples/LocationFinder`.
 
 ### AutoComplete Service
 
@@ -147,7 +148,7 @@ EZKnYwMDEqMnwtMjYuMTY1NTA4Nzk5OTk5OTl8MjguMTQwNzkxMnwtMXw0OXw3OSBCb2VpbmcgUmQgRS
 
 ---
 
-## 💰 4. QuickQuotes
+## 💰 4. Quick Quotes
 
 Retrieves a price quote for a single specified vehicle type.
 
@@ -162,14 +163,14 @@ Retrieves a price quote for a single specified vehicle type.
 
 | Parameter | Type | Required | Example | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `pickupDateTime` | `datetime` | Yes | `2027-03-29T07:00:00` or `2027-03-29T05:00:00Z` | SAST (`+02:00`) or UTC (`Z`) pickup date and time. |
+| `pickupDateTime` | `datetime` | Yes | `2027-04-14T04:00:00` or `2027-04-14T04:00:00Z` | SAST (`+02:00`) or UTC (`Z`) pickup date and time. |
 | `pickupPlaceId` | `string` | Yes | `ChIJwymiBTgUlR4R1iEoeUAcv7M` | Pickup Google Place ID or EzShuttle `EzPID`. |
 | `destinationPlaceId` | `string` | Yes | `ChIJ3XLuZMcPlR4RXSWvBLcK5o8` | Destination Google Place ID or EzShuttle `EzPID`. |
 | `vehicleType` | `int` | Yes | `1` | Vehicle type code (see [Recommended Vehicle Type Codes](#recommended-vehicle-type-codes)). |
 | `numberOfPassengers` | `int` | Yes | `1` | Passenger count (`min: 1`, `max: 13`). |
 | `includeBabySeat` | `bool` | Yes | `false` | Set to `true` if a baby seat is requested. |
 | `includeTrailer` | `bool` | Yes | `false` | Set to `true` if a luggage trailer is requested. |
-| `returnPickupDateTime` | `datetime` | No | `2027-04-19T08:00:00.000Z` | Return pickup date and time. Omit or pass `null` for a one-way reservation. |
+| `returnPickupDateTime` | `datetime` | No | `2027-04-14T08:00:00.000Z` | Return pickup date and time. Omit or pass `null` for a one-way reservation. |
 
 ### Response (`200 OK`)
 
@@ -189,10 +190,11 @@ The response body is the quoted amount in **ZAR cents** (for example, `50000` eq
 
 > [!TIP]
 > All supported vehicle types-including vehicle thumbnail URLs-can be retrieved dynamically from `https://api.ezshuttle.co.za/ezx/quote/api/VehicleType`.
+> Ignore vehicles other then the recommended codes above.
 
 ---
 
-## 📊 5. QuickMultiQuotes
+## 📊 5. Quick Multi Quotes
 
 Retrieves quotes across multiple vehicle types in a single request, including quote IDs, cancellation deadlines, and optional online booking availability checks.
 
@@ -206,13 +208,13 @@ Retrieves quotes across multiple vehicle types in a single request, including qu
 
 | Parameter | Type | Required | Default | Example | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `pickupDateTime` | `datetime` | Yes | - | `2027-03-29T07:00:00` | UTC DateTime. Any timezone or offset passed is stripped from the request. |
+| `pickupDateTime` | `datetime` | Yes | - | `2027-04-14T04:00:00` | UTC DateTime. Any timezone or offset passed is stripped from the request. |
 | `pickupPlaceId` | `string` | Yes | - | `ChIJwymiBTgUlR4R1iEoeUAcv7M` | Pickup Google Place ID or EzShuttle `EzPID`. |
 | `destinationPlaceId` | `string` | Yes | - | `ChIJ3XLuZMcPlR4RXSWvBLcK5o8` | Destination Google Place ID or EzShuttle `EzPID`. |
 | `numberOfPassengers` | `int` | Yes | - | `1` | Passenger count (`min: 1`, `max: 13`). |
 | `includeBabySeat` | `bool` | Yes | - | `false` | Set to `true` if a baby seat is requested. |
 | `includeTrailer` | `bool` | Yes | - | `false` | Set to `true` if a luggage trailer is requested. |
-| `returnPickupDateTime` | `datetime` | No | `null` | `2027-04-19T08:00:00.000Z` | Return pickup date and time. Omit or pass `null` for a one-way trip. |
+| `returnPickupDateTime` | `datetime` | No | `null` | `2027-04-14T08:00:00.000Z` | Return pickup date and time. Omit or pass `null` for a one-way trip. |
 | `includeAvailabilityCheck` | `bool` | No | `false` | `true` | Set to `true` to perform an online booking availability check. |
 
 ### Response (`200 OK`)
@@ -276,7 +278,7 @@ Retrieves quotes across multiple vehicle types in a single request, including qu
 
 ---
 
-## 🚕 6. QuickBookings (Create)
+## 🚕 6. Quick Bookings (Create)
 
 Creates a new one-way or return reservation.
 
@@ -296,7 +298,7 @@ Creates a new one-way or return reservation.
 | `DestinationDisplayAddress` | `string` | No | Additional address notes appended to the destination location address. |
 | `PickupFlightNumber` | `string` | Conditional | Compulsory when the primary pickup or drop-off is an airport. |
 | `ReturnPickupFlightNumber` | `string` | Conditional | Compulsory when the return pickup or drop-off is an airport. |
-| `PickupDateTime` | `datetime` | Yes | UTC DateTime (timezone/offset is stripped from request). Example for 09:00 AM SAST: `2027-07-28T07:00:00`. |
+| `PickupDateTime` | `datetime` | Yes | UTC DateTime (timezone/offset is stripped from request). Example for 09:00 AM SAST: `2027-03-14T07:00:00`. |
 | `ReturnPickupDateTime` | `datetime` | No | Return pickup UTC DateTime. Pass `null` for a one-way reservation. |
 | `NumberOfPassengers` | `int` | Yes | Passenger count (`min: 1`, `max: 13`). |
 | `VehicleType` | `int` | Yes | Vehicle type code. |
@@ -307,22 +309,13 @@ Creates a new one-way or return reservation.
 | `UseVaultCard` | `bool` | Conditional | Set to `true` to pay using a saved PayVault card. **Required to be `true`** when `PaymentMethod` is `"5"` (Credit Card); must be `false` for `"4"` (Account). Defaults to `false`. |
 | `SelectedVaultCardId` | `guid?` | No | Optional UUID of a specific saved PayVault card (from [`VaultCard (Get)`](#-15-vaultcard-get)). When `UseVaultCard` is `true` and this is omitted or `null`, the authenticated user's default saved card is used. Must be `null` when `UseVaultCard` is `false`. |
 | `SelectedVaultCardCVV` | `string` | Conditional | Required 3 or 4-digit numeric CVV string when `UseVaultCard` is `true` (sent as a string to preserve leading zeroes). Must be `null`/omitted when `UseVaultCard` is `false`. |
-| `ContactId` | `int` | No | Existing EzShuttle contact ID (populated by server in response). |
 | `Name` | `string` | Yes | Passenger first name. |
 | `Surname` | `string` | Yes | Passenger surname. |
-| `Cell` | `string` | Yes | Passenger mobile number (single MSISDN in international format, e.g. `+27123460899`). |
+| `Cell` | `string` | Yes | Passenger mobile number (single MSISDN in international format, e.g. `+27123456789`). |
 | `Email` | `string` | Yes | Single valid passenger email address. |
-| `VatNumber` | `string` | No | Passenger or billing VAT number. |
-| `Address` | `string` | No | Passenger or billing address. |
 | `PurchaseOrder` | `string` | No | Client-defined purchase order reference. |
 | `CostCentre` | `string` | No | Client-defined cost centre reference. |
-| `RequestedClientId` | `int?` | No | Optional client ID override. |
-| `RequestedPricePlanId` | `int?` | No | Optional price plan ID override. |
-| `OverRideAmountInCents` | `int?` | No | Optional total price override in ZAR cents. |
-| `OverRideAmountInCentsPickup` | `int?` | No | Optional primary leg price override in ZAR cents. |
-| `OverRideAmountInCentsDestination` | `int?` | No | Optional return leg price override in ZAR cents. |
-| `Voucher` | `string` | No | Optional voucher reference. |
-| `ClientReservationId` | `string` | No *(Recommended)* | Unique client-defined system reference used for idempotency and timeout recovery. |
+| `ClientReservationId` | `string` | No *(Recommended)* | Unique client-defined system reference used for idempotency of Reservations. |
 
 ### Payment Selection & Validation Rules
 
@@ -346,11 +339,11 @@ Creates a new one-way or return reservation.
 {
   "PickupPlaceId": "ChIJwymiBTgUlR4R1iEoeUAcv7M",
   "DestinationPlaceId": "ChIJ3XLuZMcPlR4RXSWvBLcK5o8",
-  "PickupDisplayAddress": "",
-  "DestinationDisplayAddress": "entrance 4",
-  "PickupFlightNumber": "FLTEST",
+  "PickupDisplayAddress": "Cape Town International Airport",
+  "DestinationDisplayAddress": "Camps Bay Beach, Cape Town, 8005, South Africa",
+  "PickupFlightNumber": "BA01",
   "ReturnPickupFlightNumber": null,
-  "PickupDateTime": "2027-07-28T07:00:00",
+  "PickupDateTime": "2027-04-14T07:00:00",
   "ReturnPickupDateTime": null,
   "NumberOfPassengers": 1,
   "VehicleType": 1,
@@ -361,11 +354,11 @@ Creates a new one-way or return reservation.
   "UseVaultCard": false,
   "Name": "Richard",
   "Surname": "McIntyre",
-  "Cell": "+27123460899",
+  "Cell": "+27123456789",
   "Email": "richard@mailinator.com",
-  "PurchaseOrder": "POTEST",
-  "CostCentre": "COTEST",
-  "ClientReservationId": "PR884526"
+  "PurchaseOrder": "PO1234",
+  "CostCentre": "C04321",
+  "ClientReservationId": "NC123456"
 }
 ```
 
@@ -375,11 +368,11 @@ Creates a new one-way or return reservation.
 {
   "PickupPlaceId": "ChIJwymiBTgUlR4R1iEoeUAcv7M",
   "DestinationPlaceId": "ChIJ3XLuZMcPlR4RXSWvBLcK5o8",
-  "PickupDisplayAddress": "",
-  "DestinationDisplayAddress": "entrance 4",
-  "PickupFlightNumber": "FLTEST",
-  "ReturnPickupFlightNumber": null,
-  "PickupDateTime": "2027-07-28T07:00:00",
+  "PickupDisplayAddress": "Camps Bay Beach, Cape Town, 8005, South Africa",
+  "DestinationDisplayAddress": "Cape Town International Airport",
+  "PickupFlightNumber": "",
+  "ReturnPickupFlightNumber": "BA01",
+  "PickupDateTime": "2027-04-14T07:00:00",
   "ReturnPickupDateTime": null,
   "NumberOfPassengers": 1,
   "VehicleType": 1,
@@ -388,13 +381,13 @@ Creates a new one-way or return reservation.
   "SpecialInstructions": null,
   "PaymentMethod": "5",
   "UseVaultCard": true,
-  "SelectedVaultCardId": "01950f4b-8a2c-7d1e-b410-9c3f12a45678",
+  "SelectedVaultCardId": "02150f4b-8a2c-7d1e-b510-9c4f02a49688",
   "SelectedVaultCardCVV": "123",
   "Name": "Richard",
   "Surname": "McIntyre",
-  "Cell": "+27123460899",
+  "Cell": "+27123456789",
   "Email": "richard@mailinator.com",
-  "ClientReservationId": "PR884527"
+  "ClientReservationId": "CC123456"
 }
 ```
 
@@ -406,7 +399,7 @@ Creates a new one-way or return reservation.
   "DestinationPlaceId": "ChIJvQtA90JFzB0RkF7P43l1SEA",
   "PickupDisplayAddress": "Camps Bay Beach, Cape Town, 8005, South Africa",
   "DestinationDisplayAddress": "Cape Town International Airport",
-  "PickupFlightNumber": "BA01",
+  "PickupFlightNumber": "",
   "ReturnPickupFlightNumber": "BA01",
   "PickupDateTime": "2027-04-06T19:00:00",
   "ReturnPickupDateTime": "2027-04-07T19:00:00",
@@ -414,22 +407,17 @@ Creates a new one-way or return reservation.
   "VehicleType": 1,
   "IncludeBabySeat": false,
   "IncludeTrailer": false,
-  "SpecialInstructions": "DropOff FN: BA01, Booking Person Name:Richard, Booking Person Tel:+27123460899",
+  "SpecialInstructions": "DropOff FN: BA01, Booking Person Name:Richard, Booking Person Tel:+27123456789",
   "PaymentMethod": "4",
   "ContactId": 1902792,
   "Name": "Richard",
   "Surname": "McIntyre",
-  "Cell": "+27123460899",
+  "Cell": "+27123456789",
   "Email": "richard@mailinator.com",
   "VatNumber": null,
   "Address": null,
-  "PurchaseOrder": "TestPO",
+  "PurchaseOrder": "PO1234",
   "CostCentre": null,
-  "RequestedClientId": null,
-  "RequestedPricePlanId": null,
-  "OverRideAmountInCents": null,
-  "OverRideAmountInCentsPickup": null,
-  "OverRideAmountInCentsDestination": null,
   "ReservationStatus": null,
   "Voucher": null,
   "ReferenceId": 2102250,
@@ -439,7 +427,7 @@ Creates a new one-way or return reservation.
   "CostInCents": 88200,
   "IsInPast": false,
   "IsCancelled": false,
-  "ClientReservationId": null,
+  "ClientReservationId": "CI123456",
   "InvoiceNumber": null
 }
 ```
@@ -449,7 +437,7 @@ Creates a new one-way or return reservation.
 
 ---
 
-## ❌ 7. QuickBookings (Cancel)
+## ❌ 7. Quick Bookings (Cancel)
 
 Cancels an existing reservation by its EzShuttle `ReferenceId`.
 
@@ -473,7 +461,7 @@ Reservation Has Been Deleted For Id = 123456
 
 ---
 
-## 🔍 8. QuickBookings (Get)
+## 🔍 8. Quick Bookings (Get)
 
 Retrieves the full details of an existing reservation.
 
@@ -495,11 +483,11 @@ Retrieves the full details of an existing reservation.
 {
   "PickupPlaceId": "ChIJwymiBTgUlR4R1iEoeUAcv7M",
   "DestinationPlaceId": "ChIJ3XLuZMcPlR4RXSWvBLcK5o8",
-  "PickupDisplayAddress": "",
-  "DestinationDisplayAddress": "entrance 4",
-  "PickupFlightNumber": "FLTEST",
+  "PickupDisplayAddress": "Cape Town International Airport",
+  "DestinationDisplayAddress": "Entrance 4, Cape of Good Hope, Cape Town, South Africa",
+  "PickupFlightNumber": "BA01",
   "ReturnPickupFlightNumber": null,
-  "PickupDateTime": "2027-07-28T07:00:00",
+  "PickupDateTime": "2027-04-14T07:00:00",
   "ReturnPickupDateTime": null,
   "NumberOfPassengers": 1,
   "VehicleType": 1,
@@ -510,34 +498,29 @@ Retrieves the full details of an existing reservation.
   "ContactId": 12345,
   "Name": "Richard",
   "Surname": "McIntyre",
-  "Cell": "+27123460899",
+  "Cell": "+27123456789",
   "Email": "richard@mailinator.com",
   "VatNumber": null,
   "Address": null,
-  "PurchaseOrder": "POTEST",
-  "CostCentre": "COTEST",
-  "RequestedClientId": null,
-  "RequestedPricePlanId": null,
-  "OverRideAmountInCents": null,
-  "OverRideAmountInCentsPickup": null,
-  "OverRideAmountInCentsDestination": null,
+  "PurchaseOrder": "PO4321",
+  "CostCentre": "CO1234", 
   "ReservationStatus": null,
   "Voucher": null,
-  "ReferenceId": 884526,
+  "ReferenceId": 123456,
   "TripPnr": "EZ123456",
   "ReturnTripPnr": "",
   "IsPaid": false,
   "CostInCents": 50000,
   "IsInPast": false,
   "IsCancelled": false,
-  "ClientReservationId": "PR884526",
+  "ClientReservationId": "PR123456",
   "InvoiceNumber": null
 }
 ```
 
 ---
 
-## 📄 9. QuickConfirmations (Get)
+## 📄 9. Quick Confirmations (Get)
 
 Downloads a booking confirmation document in PDF format.
 
@@ -559,7 +542,7 @@ Binary PDF file stream (`application/pdf`).
 
 ---
 
-## 🧾 10. UpdatePurchaseOrderRequest
+## 🧾 10. Update Purchase Order Request
 
 Updates the purchase order reference for an existing reservation.
 
@@ -580,8 +563,8 @@ Updates the purchase order reference for an existing reservation.
 
 ```json
 {
-  "ReferenceId": 884526,
-  "PurchaseOrder": "My New PO"
+  "ReferenceId": 123456,
+  "PurchaseOrder": "New Updated Purchase Order"
 }
 ```
 
@@ -593,9 +576,10 @@ true
 
 ---
 
-## 👤 11. UpdatePassengerDetailsRequest
+## 👤 11. Update Passenger Details Request
 
-Updates passenger contact details (`Name`, optional `Surname`, `Cell`, and `Email`) for an existing reservation by `ReferenceId`. Allowed for all authenticated users, including those using the PO-authorization workflow.
+Updates passenger contact details (`Name`, optional `Surname`, `Cell`, and `Email`) for an existing reservation by `ReferenceId`. 
+Allowed for all authenticated users, including those using the PO-authorization workflow.
 
 | Property | Value |
 | :--- | :--- |
@@ -609,18 +593,18 @@ Updates passenger contact details (`Name`, optional `Surname`, `Cell`, and `Emai
 | :--- | :--- | :--- | :--- |
 | `ReferenceId` | `int` | Yes | EzShuttle reservation `ReferenceId`. |
 | `Name` | `string` | Yes | Passenger first name. |
-| `Surname` | `string` | No | Passenger surname. If omitted, only `Name` is used. |
-| `Cell` | `string` | Yes | Valid mobile number in international format (e.g., `+27123460899`). |
+| `Surname` | `string` | No | Recommended to send the Passenger surname. If omitted, only `Name` is used. |
+| `Cell` | `string` | Yes | Valid mobile number in international format (e.g., `+27123456789`). |
 | `Email` | `string` | Yes | Valid passenger email address. |
 
 ### Request Example
 
 ```json
 {
-  "ReferenceId": 884526,
+  "ReferenceId": 123456,
   "Name": "Richard",
   "Surname": "McIntyre",
-  "Cell": "+27123460899",
+  "Cell": "+27123456789",
   "Email": "richard@mailinator.com"
 }
 ```
@@ -633,9 +617,9 @@ true
 
 ---
 
-## 🔄 12. UpdatePrimaryTripQuoteRequest
+## 🔄 12. Update Primary Trip Quote Request
 
-Amends the **primary (first) leg** of an existing reservation using a `QuoteId` obtained from [`QuickMultiQuotes`](#-5-quickmultiquotes). Performs availability (`BlockTrip`), vehicle capacity, deadline, and PO-authorization checks before applying the quote, and returns `true` on success (or `{ "errorCode": ... }` on `400 Bad Request`).
+Amends the **primary (first) leg** of an existing reservation using a `QuoteId` obtained from [`Quick Multi Quotes`](#-5-quickmultiquotes). Performs availability (`BlockTrip`), vehicle capacity, deadline, and PO-authorization checks before applying the quote, and returns `true` on success (or `{ "errorCode": ... }` on `400 Bad Request`).
 
 > [!IMPORTANT]
 > **PO-Auth Users (`CancelIfMissingPo`):** Requests from accounts with the PO Authorization Workflow enabled are rejected with `errorCode: 119` (`AmendmentsNotAllowedForPOAuthUser`).
@@ -657,8 +641,8 @@ Amends the **primary (first) leg** of an existing reservation using a `QuoteId` 
 
 ```json
 {
-  "ReferenceId": 884526,
-  "QuoteId": "d941c276-062c-48df-9d2b-601db2574966"
+  "ReferenceId": 123456,
+  "QuoteId": "d941c276-012c-40df-8d2b-602db2575906"
 }
 ```
 
@@ -670,9 +654,9 @@ true
 
 ---
 
-## 🔁 13. UpdateReturnTripQuoteRequest
+## 🔁 13. Update Return Trip Quote Request
 
-Amends the **return (second) leg** of an existing round-trip reservation using a `QuoteId` obtained from [`QuickMultiQuotes`](#-5-quickmultiquotes). Performs availability (`BlockTrip`), vehicle capacity, deadline, and PO-authorization checks before applying the quote, and returns `true` on success (or `{ "errorCode": ... }` on `400 Bad Request`).
+Amends the **return (second) leg** of an existing round-trip reservation using a `QuoteId` obtained from [`Quick Multi Quotes`](#-5-quickmultiquotes). Performs availability (`BlockTrip`), vehicle capacity, deadline, and PO-authorization checks before applying the quote, and returns `true` on success (or `{ "errorCode": ... }` on `400 Bad Request`).
 
 > [!NOTE]
 > - If the reservation is one-way (has no return leg), `errorCode: 65` (`ReservationOrTripNotFound`) is returned.
@@ -696,8 +680,8 @@ Amends the **return (second) leg** of an existing round-trip reservation using a
 
 ```json
 {
-  "ReferenceId": 884526,
-  "QuoteId": "c8b58b75-5337-4f64-9c42-f9fa94b7274e"
+  "ReferenceId": 123456,
+  "QuoteId": "d551c486-064c-41df-8d4b-602db2505906"
 }
 ```
 
@@ -709,7 +693,7 @@ true
 
 ---
 
-## 🔗 14. QuickClientReferenceLookup
+## 🔗 14. Quick Client Reference Lookup
 
 Resolves a client-defined `ClientReservationId` to its corresponding EzShuttle `ReferenceId`.
 
@@ -723,7 +707,7 @@ Resolves a client-defined `ClientReservationId` to its corresponding EzShuttle `
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `clientReservationId` | `string` | Yes | Client-defined reference passed when creating the booking via [`QuickBookings (Create)`](#-6-quickbookings-create). |
+| `clientReservationId` | `string` | Yes | Client-defined reference passed when creating the booking via [`Quick Bookings (Create)`](#-6-quickbookings-create). |
 
 ### Responses
 
@@ -737,9 +721,9 @@ Resolves a client-defined `ClientReservationId` to its corresponding EzShuttle `
 
 ---
 
-## 💳 15. VaultCard (Get)
+## 💳 15. Vault Card (Get)
 
-Retrieves all saved PayVault payment cards belonging to the authenticated user. Returns an empty array (`[]`) with HTTP `200 OK` when no saved cards exist. Sensitive tokens (`VaultId`) and raw card numbers are never exposed.
+Retrieves all saved in Vault payment cards belonging to the authenticated user. Returns an empty array (`[]`) with HTTP `200 OK` when no saved cards exist. Sensitive tokens, CVV and raw card numbers are never exposed.
 
 | Property | Value |
 | :--- | :--- |
@@ -752,12 +736,12 @@ Retrieves all saved PayVault payment cards belonging to the authenticated user. 
 ```json
 [
   {
-    "Id": "01950f4b-8a2c-7d1e-b410-9c3f12a45678",
-    "MaskedCardNumber": "416598******0007",
+    "Id": "02150f4b-8a2c-7d1e-b510-9c4f02a49688",
+    "MaskedCardNumber": "416501******0007",
     "CardExpiryMonth": 12,
-    "CardExpiryYear": 2028,
+    "CardExpiryYear": 2035,
     "CardHolderName": "Richard McIntyre",
-    "CardType": "CreditCard",
+    "CardType": "CC",
     "CardNetwork": "Visa",
     "CardLabel": "Personal",
     "IsDefault": true,
@@ -773,13 +757,13 @@ Retrieves all saved PayVault payment cards belonging to the authenticated user. 
 | `Id` | `guid` | Saved card UUID identifier (pass as `SelectedVaultCardId` when booking). |
 | `MaskedCardNumber` | `string` | Masked card number returned by PayGate PayVault. |
 | `CardExpiryMonth` | `short` | Card expiry month (`1`-`12`). |
-| `CardExpiryYear` | `short` | Four-digit card expiry year. |
+| `CardExpiryYear` | `short` | Four-digit card expiry year in YYYY format. |
 | `CardHolderName` | `string` | Cardholder name on the saved card (if provided). |
-| `CardType` | `string` | Payment method/type (e.g., `CreditCard`). |
-| `CardNetwork` | `string` | Card network/brand (e.g., `Visa`, `MasterCard`). |
+| `CardType` | `string` | Payment method / type (e.g., `CC`, `DC`). |
+| `CardNetwork` | `string` | Card network / brand (e.g., `Visa`, `MasterCard`, `Amex`, `Discover`, `Diners Club`, `JCB`). |
 | `CardLabel` | `string` | User-assigned card label (defaults to `Personal`). |
-| `IsDefault` | `bool` | `true` if this is the user's default saved card. |
-| `IsExpired` | `bool` | `true` if the saved card has passed its expiry month/year. |
+| `IsDefault` | `bool` | `true` if this is the user's default saved card, when creating a booking with `UseVaultCard` with `true` and if not specified `SelectedVaultCardId` in the body then this default card will be used. |
+| `IsExpired` | `bool` | `true` if the saved card has passed its expiry month / year. |
 
 ---
 
@@ -789,8 +773,6 @@ When an error occurs, the API returns an **HTTP `400 Bad Request`** response con
 
 ```json
 {
-  "message": "QuickBookings => POST => Result = Error Occurred",
-  "stackTrace": "",
   "errorCode": 83
 }
 ```
@@ -890,7 +872,113 @@ Inspect the `errorCode` field against the tables below to diagnose the error.
 
 ## 🔔 17. Webhook
 
-You can register a webhook so that EzShuttle pushes real-time updates for trips booked under your account. Contact your account manager and provide the publicly accessible URL exposed by your environment (for example, `https://www.mytravelcorp.com/api/ez_webhook`).
+You can register a webhook so that EzShuttle pushes real-time updates for trips booked under your account. Contact your account manager and provide the publicly accessible `HTTPS` URL exposed by your environment (for example, `https://www.mytravelcorp.com/api/ez_webhook`).
+
+### Webhook Request Headers & Signature Verification
+
+All webhook notifications are delivered as `HTTP POST` requests with a UTF-8 JSON body (`Content-Type: application/json; charset=utf-8`) and include the following headers:
+
+| Header | Required | Description |
+| :--- | :---: | :--- |
+| `X-EzShuttle-EventId` | Always | Unique event identifier (UUID). Use this value for idempotency to deduplicate retried deliveries. |
+| `X-EzShuttle-EventType` | Always | Internal event type identifier associated with the notification. |
+| `X-Hub-Signature-256` | When configured | HMAC-SHA256 signature of the raw request body, formatted as `sha256=<lowercase-hex-digest>`. |
+
+> [!NOTE]
+> **Webhook Secret Key Management:** Webhook signing secrets are managed by EzShuttle and are not exposed or self-configurable via the API. 
+> If you would like incoming webhook requests to be signed, share your secret key with your EzShuttle account manager during initial setup (or request a key update). Once configured, `X-Hub-Signature-256` will be included on every webhook request sent to your endpoint.
+
+To verify the authenticity of a webhook request when a secret key is configured:
+
+1. Read the **raw** UTF-8 request body bytes (before parsing or re-serializing the JSON).
+2. Compute the **HMAC-SHA256** digest of those bytes using your configured secret key (UTF-8 encoded).
+3. Format the digest as a **lowercase hexadecimal** string and prepend `sha256=`.
+4. Compare the result with the `X-Hub-Signature-256` header using a **constant-time** string comparison to prevent timing attacks.
+
+### Signature Verification Examples
+
+#### C# (.NET)
+
+```csharp
+using System.Security.Cryptography;
+using System.Text;
+
+app.MapPost("/api/ez_webhook", async (HttpRequest request) =>
+{
+    var secret = Environment.GetEnvironmentVariable("EZ_WEBHOOK_SECRET")!;
+    var signatureHeader = request.Headers["X-Hub-Signature-256"].FirstOrDefault();
+
+    if (string.IsNullOrEmpty(signatureHeader) || !signatureHeader.StartsWith("sha256="))
+        return Results.Unauthorized();
+
+    // Read the raw UTF-8 request body bytes before deserializing
+    using var ms = new MemoryStream();
+    await request.Body.CopyToAsync(ms);
+    var bodyBytes = ms.ToArray();
+
+    var hash = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), bodyBytes);
+    var expected = "sha256=" + Convert.ToHexString(hash).ToLowerInvariant();
+
+    var isValid = CryptographicOperations.FixedTimeEquals(
+        Encoding.UTF8.GetBytes(expected),
+        Encoding.UTF8.GetBytes(signatureHeader));
+
+    if (!isValid)
+        return Results.Unauthorized();
+
+    var eventId = request.Headers["X-EzShuttle-EventId"].FirstOrDefault();
+    var payload = Encoding.UTF8.GetString(bodyBytes);
+    // TODO: Deduplicate by eventId, deserialize payload, and process the update
+
+    return Results.Ok();
+});
+```
+
+#### Node.js (Express)
+
+```javascript
+const crypto = require("crypto");
+const express = require("express");
+const app = express();
+
+// Capture raw request body bytes before JSON parsing
+app.post(
+  "/api/ez_webhook",
+  express.raw({ type: "application/json" }),
+  (req, res) => {
+    const secret = process.env.EZ_WEBHOOK_SECRET;
+    const signatureHeader = req.get("X-Hub-Signature-256") || "";
+
+    const digest = crypto
+      .createHmac("sha256", secret)
+      .update(req.body) // raw Buffer (UTF-8 bytes)
+      .digest("hex");
+
+    const expected = `sha256=${digest}`;
+    const expectedBuf = Buffer.from(expected, "utf8");
+    const receivedBuf = Buffer.from(signatureHeader, "utf8");
+
+    if (
+      expectedBuf.length !== receivedBuf.length ||
+      !crypto.timingSafeEqual(expectedBuf, receivedBuf)
+    ) {
+      return res.status(401).send("Invalid signature");
+    }
+
+    const eventId = req.get("X-EzShuttle-EventId");
+    const payload = JSON.parse(req.body.toString("utf8"));
+    // TODO: Deduplicate by eventId and process payload.UpdateTypeId
+
+    return res.sendStatus(200);
+  }
+);
+```
+
+### Delivery Timeouts & Retries
+
+- **Request Timeout:** Each webhook delivery waits up to **10 seconds** for your endpoint to respond. Any non-`2xx` HTTP status code, timeout, or connection failure is treated as a failed delivery.
+- **Retry Policy:** By default, failed deliveries are attempted up to **3 times** in total (1 initial delivery plus 2 retries) with increasing delays between attempts (**10s**, and **20s**).
+- **Recommended Endpoint Behavior:** Respond with an HTTP `2xx` status code as quickly as possible (ideally before doing heavy downstream work, by queuing updates asynchronously) and use `X-EzShuttle-EventId` to safely deduplicate any retried deliveries.
 
 ### Webhook Payload Example
 
@@ -898,21 +986,21 @@ You can register a webhook so that EzShuttle pushes real-time updates for trips 
 {
   "PNR": "T0M7CRU50",
   "UpdateTypeId": 6,
-  "PickupDateTime": "2026-06-04T19:30:00Z",
+  "PickupDateTime": "2026-12-14T19:30:00Z",
   "PickupDisplayAddress": "Cape Town International Airport",
   "DropOffDisplayAddress": "Taj Hotel & Suites",
   "PriceInCents": 9990000,
   "DriverName": "Tom Cruise",
-  "DriverEta": "2026-06-04T19:28:00Z",
+  "DriverEta": "2026-12-14T19:29:00Z",
   "DriverPositionLatitude": -33.918861,
   "DriverPositionLongitude": 18.423300,
-  "TripProgressPercentage": 0.50,
+  "TripProgressPercentage": 0.98,
   "PreviousTripStatus": "OnRoute",
   "TripStatus": "OnRoute",
-  "VehicleRegistration": "CA T0M-CR5",
-  "VehicleDescription": "Bugatti Veyron (Black)",
+  "VehicleRegistration": "CA T0M-CRUS",
+  "VehicleDescription": "Bugatti Chiron Super Sport (Black)",
   "IsCancelled": false,
-  "MessageCreatedDateTimeUtc": "2026-06-04T19:15:30Z"
+  "MessageCreatedDateTimeUtc": "2026-12-14T19:09:30Z"
 }
 ```
 
@@ -934,17 +1022,19 @@ You can register a webhook so that EzShuttle pushes real-time updates for trips 
 
 ### Currently Supported Updates via Webhook
 
-Our system publishes messages for **all of the following update events**:
+Our system publishes webhook notifications for **all of the following update events**:
 
-1. **Create (`1`)** - Triggered when a new trip booking is successfully created.
-2. **PickupTimeChanged (`2`)** - Triggered when a trip's pickup time is updated.
-3. **PickupDropOffLocationChanged (`3`)** - Triggered when a trip's destination drop-off location changes.
-4. **DriverNameChanged (`4`)** - Triggered when a driver is assigned or reassigned to a trip.
-5. **DriverEtaChanged (`5`)** - Triggered when the driver's ETA updates during routing.
-6. **DriverLocationChanged (`6`)** - Triggered when the driver's GPS location updates while on route or on trip.
-7. **Cancelled (`9`)** - Triggered when the client cancels the trip (now supports unassigned trips as well).
-8. **Driver5MinuteArrivalAlarm (`10`)** - Triggered when the driver is within 5 minutes of arrival.
-9. **TripEndEtaChange (`11`)** - Triggered when the estimated trip completion time updates.
+| `UpdateTypeId` | Event Name | Description |
+| :---: | :--- | :--- |
+| `1` | `Create` | Triggered when a new trip booking is successfully created. |
+| `2` | `PickupTimeChanged` | Triggered when a trip's scheduled pickup date or time is updated. |
+| `3` | `PickupDropOffLocationChanged` | Triggered when a trip's pickup or drop-off location is modified. |
+| `4` | `DriverNameChanged` | Triggered when a driver is assigned or reassigned to a trip (typically within 3 hours of pickup). |
+| `5` | `DriverEtaChanged` | Triggered when the assigned driver's estimated time of arrival (ETA) is updated during routing. |
+| `6` | `DriverLocationChanged` | Triggered when the driver's GPS coordinates update while en route or on trip. |
+| `9` | `Cancelled` | Triggered when a trip is cancelled (supports both assigned and unassigned trips). |
+| `10` | `Driver5MinuteArrivalAlarm` | Triggered when the assigned driver is within 5 minutes of arriving at the pickup point. |
+| `11` | `TripEndEtaChange` | Triggered when the estimated trip completion time (drop-off ETA) is updated. |
 
 ---
 
